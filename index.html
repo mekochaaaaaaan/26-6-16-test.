@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MathBuddy - 自分だけの数学パートナー</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts & Lucide Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans JP', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* スマホ画面風のモックアップ外枠（PC表示のときのみ適用） */
+    @media (min-width: 640px) {
+      .phone-container {
+        max-width: 412px;
+        height: 892px;
+        border: 12px solid #1e293b;
+        border-radius: 40px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        position: relative;
+        overflow: hidden;
+      }
+    }
+    /* スクロールバー非表示 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 flex justify-center items-center min-h-screen sm:py-6 text-slate-800">
+
+  <!-- メインスマートフォンコンテナ -->
+  <div class="phone-container w-full h-screen sm:h-[868px] bg-slate-50 flex flex-col justify-between relative shadow-sm">
+    
+    <!-- 1. ステータスバー（スマホ風デザイン） -->
+    <div class="bg-white px-6 pt-3 pb-2 flex justify-between items-center text-xs font-semibold text-slate-500 border-b border-slate-100 z-30 select-none">
+      <span>14:15</span>
+      <div class="flex items-center space-x-1">
+        <i data-lucide="signal" class="w-3.5 h-3.5"></i>
+        <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+        <i data-lucide="battery" class="w-4 h-4"></i>
+      </div>
+    </div>
+
+    <!-- アプリメイン画面表示エリア（スクロール可能） -->
+    <main id="app-content" class="flex-1 overflow-y-auto no-scrollbar pb-24 bg-slate-50">
+      
+      <!-- [A] ホーム画面 -->
+      <section id="view-home" class="p-4 space-y-6">
+        <!-- ヘッダー -->
+        <div class="flex justify-between items-center">
+          <div>
+            <span class="text-xs text-indigo-600 font-bold bg-indigo-50 px-2.5 py-1 rounded-full">高校1年生コース</span>
+            <h1 class="text-xl font-bold mt-1 text-slate-900">こんにちは、ハルさん 👋</h1>
+          </div>
+          <button onclick="openNotification()" class="p-2 bg-white rounded-full border border-slate-100 shadow-sm relative">
+            <i data-lucide="bell" class="w-5 h-5 text-slate-600"></i>
+            <span class="absolute top-1 right-1 w-2 h-2 bg-rose-500 rounded-full"></span>
+          </button>
+        </div>
+
+        <!-- 今日の言葉（数学をほぐすメッセージ） -->
+        <div class="bg-gradient-to-r from-indigo-500 to-indigo-600 rounded-2xl p-4 text-white shadow-md relative overflow-hidden">
+          <div class="relative z-10">
+            <span class="text-xs text-indigo-100 bg-white/20 px-2 py-0.5 rounded-full font-medium">今日のココロほぐし</span>
+            <p class="text-sm mt-2 leading-relaxed font-medium">数学の点数は「今の慣れ度」を表すだけ。君の地頭の良さや価値とは一切関係ないよ。一歩ずつ、納得度重視でいこう！</p>
+          </div>
+          <div class="absolute -right-8 -bottom-8 w-24 h-24 bg-indigo-400/20 rounded-full blur-xl"></div>
+        </div>
+
+        <!-- 本日のコラム（日常コラム・最上部） -->
+        <div class="space-y-3">
+          <div class="flex justify-between items-center">
+            <h2 class="text-md font-bold text-slate-900 flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-5 h-5 text-amber-500"></i>
+              日常のナゾを解き明かす数学
+            </h2>
+            <button onclick="switchTab('columns')" class="text-xs text-indigo-600 font-bold flex items-center">
+              バックナンバー <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          
+          <!-- コラムカード -->
+          <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden transition-all active:scale-[0.99]" onclick="showColumnDetail(0)">
+            <div class="h-44 bg-gradient-to-br from-indigo-100 to-violet-200 relative flex items-center justify-center overflow-hidden p-4">
+              <!-- コラムをイメージしたSVGイラスト風背景 -->
+              <svg class="absolute w-full h-full opacity-30 text-indigo-900" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <path d="M0,50 Q25,70 50,30 T100,50 L100,100 L0,100 Z" fill="currentColor"></path>
+              </svg>
+              <!-- 日常生活のバズの広がりをイメージした関数グラフィック -->
+              <div class="z-10 text-center space-y-2">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 bg-white/80 backdrop-blur rounded-full text-xs font-semibold text-slate-800">
+                  <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>バズるしくみ
+                </div>
+                <div class="text-2xl font-black text-slate-800">「バズ」の広がりは、<br>なぜ2次関数みたいに跳ね上がる？</div>
+              </div>
+              <div class="absolute bottom-2 right-2 text-[10px] bg-slate-900/60 text-white px-2 py-0.5 rounded backdrop-blur">
+                高校1年：2次関数と実生活
+              </div>
+            </div>
+            <div class="p-4">
+              <h3 class="font-bold text-base text-slate-900 leading-snug">SNSの拡散と「急激な変化」の裏にある2次関数の魔法</h3>
+              <p class="text-xs text-slate-500 mt-2 line-clamp-2">
+                「最初はじわじわ、ある瞬間から一気にフォロワーが増える！」この現象、実は高校数学で習う「2次関数の放物線」そのものの動きなんです。日常の“バズ”を数式で見てみよう。
+              </p>
+              <div class="flex items-center justify-between mt-4 pt-3 border-t border-slate-50">
+                <div class="flex items-center space-x-2">
+                  <div class="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center text-xs text-indigo-600 font-bold">M</div>
+                  <span class="text-xs font-medium text-slate-600">数学案内人 マス先輩</span>
+                </div>
+                <span class="text-xs font-semibold text-indigo-600 flex items-center gap-0.5">
+                  読む（3分） <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 本日のやることリスト（概要） -->
+        <div class="space-y-3">
+          <div class="flex justify-between items-center">
+            <h2 class="text-md font-bold text-slate-900 flex items-center gap-1.5">
+              <i data-lucide="check-square" class="w-5 h-5 text-indigo-600"></i>
+              今日やること
+            </h2>
+            <span id="home-task-count" class="text-xs bg-slate-200/60 text-slate-700 px-2 py-0.5 rounded-full font-medium">残り 2 つ</span>
+          </div>
+          
+          <div id="home-tasks-container" class="space-y-2.5">
+            <!-- 動的タスクがここに入ります -->
+          </div>
+          
+          <button onclick="switchTab('schedule')" class="w-full py-3 bg-white hover:bg-slate-50 text-slate-700 font-bold rounded-xl border border-slate-200 text-xs transition shadow-sm flex items-center justify-center gap-1.5">
+            <i data-lucide="calendar" class="w-4 h-4 text-slate-500"></i>
+            カレンダーで計画を立てる・調整する
+          </button>
+        </div>
+
+        <!-- 感情のごきげんバロメーター（自己肯定感キープ） -->
+        <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex items-center gap-2">
+            <div class="p-1.5 bg-indigo-500/20 rounded-lg text-indigo-400">
+              <i data-lucide="heart" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold">いまの「数学へのごきげん」は？</h3>
+              <p class="text-[11px] text-slate-400">勉強を始める前、今のリアルな気持ちをタップしよう</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-5 gap-2 pt-1">
+            <button onclick="selectMood('😭', 'うう、嫌すぎる')" class="mood-btn flex flex-col items-center p-2 bg-slate-800 rounded-xl hover:bg-slate-700 border border-transparent transition">
+              <span class="text-xl">😭</span>
+              <span class="text-[9px] text-slate-400 mt-1">拒絶</span>
+            </button>
+            <button onclick="selectMood('🥺', '自信ゼロ')" class="mood-btn flex flex-col items-center p-2 bg-slate-800 rounded-xl hover:bg-slate-700 border border-transparent transition">
+              <span class="text-xl">🥺</span>
+              <span class="text-[9px] text-slate-400 mt-1">不安</span>
+            </button>
+            <button onclick="selectMood('😐', 'まあ、やるか')" class="mood-btn flex flex-col items-center p-2 bg-slate-800 rounded-xl hover:bg-slate-700 border border-transparent transition">
+              <span class="text-xl">😐</span>
+              <span class="text-[9px] text-slate-400 mt-1">フラット</span>
+            </button>
+            <button onclick="selectMood('🙂', 'ちょっとわかる')" class="mood-btn flex flex-col items-center p-2 bg-slate-800 rounded-xl hover:bg-slate-700 border border-transparent transition">
+              <span class="text-xl">🙂</span>
+              <span class="text-[9px] text-slate-400 mt-1">できそう</span>
+            </button>
+            <button onclick="selectMood('🔥', '燃えてきた！')" class="mood-btn flex flex-col items-center p-2 bg-slate-800 rounded-xl hover:bg-slate-700 border border-transparent transition">
+              <span class="text-xl">🔥</span>
+              <span class="text-[9px] text-slate-400 mt-1">やる気◎</span>
+            </button>
+          </div>
+          <p id="mood-feedback" class="text-xs text-indigo-300 text-center hidden pt-1 animate-pulse"></p>
+        </div>
+      </section>
+
+      <!-- [B] 計画・カレンダー画面 -->
+      <section id="view-schedule" class="p-4 space-y-4 hidden">
+        <div class="flex justify-between items-center">
+          <div>
+            <h1 class="text-lg font-bold text-slate-900">マイスケジュール</h1>
+            <p class="text-xs text-slate-500">無理のない計画を。計画はいつでも崩してOK！</p>
+          </div>
+          <button onclick="openAddBookModal()" class="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-bold shadow-sm hover:bg-indigo-700 transition">
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+            参考書スキャン
+          </button>
+        </div>
+
+        <!-- 簡易カレンダー（週表示） -->
+        <div class="bg-white rounded-2xl p-3 border border-slate-100 shadow-sm">
+          <div class="flex justify-between items-center mb-3">
+            <span class="text-xs font-bold text-slate-800">2026年 6月</span>
+            <div class="flex gap-2">
+              <button class="p-1 hover:bg-slate-100 rounded text-slate-400"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+              <button class="p-1 hover:bg-slate-100 rounded text-slate-400"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+          <div class="grid grid-cols-7 gap-1 text-center">
+            <span class="text-[10px] text-slate-400 font-bold">日</span>
+            <span class="text-[10px] text-slate-400 font-bold">月</span>
+            <span class="text-[10px] text-slate-400 font-bold">火</span>
+            <span class="text-[10px] text-slate-400 font-bold">水</span>
+            <span class="text-[10px] text-slate-400 font-bold">木</span>
+            <span class="text-[10px] text-slate-400 font-bold">金</span>
+            <span class="text-[10px] text-slate-400 font-bold">土</span>
+            
+            <button class="p-1.5 rounded-lg text-xs hover:bg-indigo-50 flex flex-col items-center">
+              <span class="text-slate-400">7</span>
+              <span class="w-1 h-1 bg-emerald-400 rounded-full mt-0.5"></span>
+            </button>
+            <button class="p-1.5 rounded-lg text-xs hover:bg-indigo-50 flex flex-col items-center">
+              <span class="text-slate-400">8</span>
+              <span class="w-1 h-1 bg-indigo-400 rounded-full mt-0.5"></span>
+            </button>
+            <button class="p-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold flex flex-col items-center">
+              <span>9</span>
+              <span class="w-1 h-1 bg-white rounded-full mt-0.5"></span>
+            </button>
+            <button class="p-1.5 rounded-lg text-xs hover:bg-indigo-50 flex flex-col items-center">
+              <span class="text-slate-700">10</span>
+              <span class="w-1 h-1 bg-amber-400 rounded-full mt-0.5"></span>
+            </button>
+            <button class="p-1.5 rounded-lg text-xs hover:bg-indigo-50 flex flex-col items-center">
+              <span class="text-slate-700">11</span>
+              <span class="w-1 h-1 bg-slate-300 rounded-full mt-0.5"></span>
+            </button>
+            <button class="p-1.5 rounded-lg text-xs hover:bg-indigo-50 flex flex-col items-center">
+              <span class="text-slate-700">12</span>
+              <span class="w-1 h-1 bg-indigo-400 rounded-full mt-0.5"></span>
+            </button>
+            <button class="p-1.5 rounded-lg text-xs hover:bg-indigo-50 flex flex-col items-center">
+              <span class="text-slate-700">13</span>
+              <span class="w-1 h-1 bg-slate-300 rounded-full mt-0.5"></span>
+            </button>
+          </div>
+          <!-- 外部カレンダー連携設定へ -->
+          <div class="mt-3 pt-2.5 border-t border-slate-50 flex justify-between items-center text-[10px]">
+            <span class="text-slate-400 flex items-center gap-1">
+              <i data-lucide="link" class="w-3 h-3 text-emerald-500"></i> Googleカレンダーと同期中
+            </span>
+            <button onclick="toggleCalendarSync()" class="text-indigo-600 font-bold">連携設定を変更</button>
+          </div>
+        </div>
+
+        <!-- 登録参考書リスト -->
+        <div class="space-y-2">
+          <h2 class="text-xs font-bold text-slate-500 tracking-wider uppercase">学習中の教材</h2>
+          <div id="books-list" class="space-y-2">
+            <!-- JSで動的に追加される -->
+          </div>
+        </div>
+
+        <!-- 今日の学習タスク & 再配分機能 -->
+        <div class="space-y-3">
+          <div class="flex justify-between items-center">
+            <h2 class="text-xs font-bold text-slate-500 tracking-wider uppercase">今日のタスク</h2>
+            <!-- ここがキモ：リスケジュールボタン -->
+            <button onclick="rescheduleUnfinishedTasks()" class="flex items-center gap-1 px-2.5 py-1 bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold rounded-full transition shadow-sm">
+              <i data-lucide="refresh-cw" class="w-3 h-3 animate-spin-slow"></i>
+              <span>未達成を明日へスライド</span>
+            </button>
+          </div>
+
+          <div id="schedule-tasks-container" class="space-y-2">
+            <!-- JSで動的に追加される -->
+          </div>
+
+          <button onclick="openAddTaskModal()" class="w-full py-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold rounded-xl border border-dashed border-indigo-200 text-xs transition flex items-center justify-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            新しい予定（タスク）を手動でつくる
+          </button>
+        </div>
+      </section>
+
+      <!-- [C] 記録・振り返り画面 -->
+      <section id="view-records" class="p-4 space-y-5 hidden">
+        <div>
+          <h1 class="text-lg font-bold text-slate-900">学習のふりかえり</h1>
+          <p class="text-xs text-slate-500">点数ではなく、「プロセス」と「がんばり」を記録しよう。</p>
+        </div>
+
+        <!-- 満足度をベースにした学習スタッツ -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between">
+            <div class="flex justify-between items-start">
+              <span class="text-xs text-slate-500 font-semibold">今週の満足度</span>
+              <div class="p-1 bg-emerald-100 rounded-lg text-emerald-600">
+                <i data-lucide="smile" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="mt-4">
+              <span class="text-2xl font-bold text-slate-800">85%</span>
+              <p class="text-[10px] text-slate-400 mt-1">「よくがんばった！」と自分で思えた割合</p>
+            </div>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between">
+            <div class="flex justify-between items-start">
+              <span class="text-xs text-slate-500 font-semibold">学習日数</span>
+              <div class="p-1 bg-indigo-100 rounded-lg text-indigo-600">
+                <i data-lucide="calendar-check" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="mt-4">
+              <span class="text-2xl font-bold text-slate-800">5/7 日</span>
+              <p class="text-[10px] text-slate-400 mt-1">無理せず自分のペースを守れています</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 納得度チャート風（グラフはCSSとDivで表現、時間ではなく満足度のみを評価） -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+          <div class="flex justify-between items-center">
+            <div>
+              <h3 class="text-xs font-bold text-slate-500 tracking-wider uppercase">日ごとの満足度ログ</h3>
+              <p class="text-[10px] text-slate-400">他人と比較せず、昨日の自分とだけ向き合う</p>
+            </div>
+            <span class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-bold">今週</span>
+          </div>
+          <div class="h-32 flex items-end justify-between px-2 pt-4">
+            <div class="flex flex-col items-center space-y-2 w-8">
+              <span class="text-[9px] font-bold text-slate-400">40%</span>
+              <div class="w-3 bg-slate-200 rounded-full h-12"></div>
+              <span class="text-[9px] font-semibold text-slate-500">水</span>
+            </div>
+            <div class="flex flex-col items-center space-y-2 w-8">
+              <span class="text-[9px] font-bold text-indigo-600">90%</span>
+              <div class="w-3 bg-indigo-500 rounded-full h-24"></div>
+              <span class="text-[9px] font-semibold text-slate-500">木</span>
+            </div>
+            <div class="flex flex-col items-center space-y-2 w-8">
+              <span class="text-[9px] font-bold text-slate-400">60%</span>
+              <div class="w-3 bg-slate-200 rounded-full h-16"></div>
+              <span class="text-[9px] font-semibold text-slate-500">金</span>
+            </div>
+            <div class="flex flex-col items-center space-y-2 w-8">
+              <span class="text-[9px] font-bold text-indigo-600">80%</span>
+              <div class="w-3 bg-indigo-500 rounded-full h-20"></div>
+              <span class="text-[9px] font-semibold text-slate-500">土</span>
+            </div>
+            <div class="flex flex-col items-center space-y-2 w-8">
+              <span class="text-[9px] font-bold text-slate-400">30%</span>
+              <div class="w-3 bg-slate-200 rounded-full h-8"></div>
+              <span class="text-[9px] font-semibold text-slate-500">日</span>
+            </div>
+            <div class="flex flex-col items-center space-y-2 w-8">
+              <span class="text-[9px] font-bold text-indigo-600">85%</span>
+              <div class="w-3 bg-indigo-500 rounded-full h-22"></div>
+              <span class="text-[9px] font-semibold text-slate-500">月</span>
+            </div>
+            <div class="flex flex-col items-center space-y-2 w-8">
+              <span class="text-[10px] font-bold text-emerald-600">今日</span>
+              <div class="w-3 bg-emerald-500 rounded-full h-24 animate-pulse"></div>
+              <span class="text-[9px] font-semibold text-slate-900">火</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 振り返り履歴 -->
+        <div class="space-y-3">
+          <h3 class="text-xs font-bold text-slate-500 tracking-wider uppercase">振り返りノート一覧</h3>
+          <div class="space-y-2.5">
+            <div class="bg-white p-3.5 rounded-xl border border-slate-100 shadow-sm flex items-center justify-between">
+              <div class="space-y-1">
+                <span class="text-[10px] text-slate-400 font-bold">2026/06/08（月）</span>
+                <p class="text-sm font-bold text-slate-800">教科書 第2章「2次不等式」</p>
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="text-[10px] bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded-full">理解度: やや不安</span>
+                  <span class="text-[10px] bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded-full">満足度: 85%</span>
+                </div>
+              </div>
+              <span class="text-2xl">🙂</span>
+            </div>
+            <div class="bg-white p-3.5 rounded-xl border border-slate-100 shadow-sm flex items-center justify-between">
+              <div class="space-y-1">
+                <span class="text-[10px] text-slate-400 font-bold">2026/06/07（日）</span>
+                <p class="text-sm font-bold text-slate-800">青チャートⅠ 例題45〜47</p>
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="text-[10px] bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full">理解度: 苦戦中</span>
+                  <span class="text-[10px] bg-amber-50 text-amber-600 px-2 py-0.5 rounded-full">満足度: 30%</span>
+                </div>
+              </div>
+              <span class="text-2xl">😭</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- [D] 数学コラム画面（バックナンバー） -->
+      <section id="view-columns" class="p-4 space-y-4 hidden">
+        <div>
+          <h1 class="text-lg font-bold text-slate-900">数学と日常コラム</h1>
+          <p class="text-xs text-slate-500">テストで点数を取るためだけじゃない。日常を見通す数学の面白さ。</p>
+        </div>
+
+        <div class="space-y-4" id="columns-container">
+          <!-- JSで動的にコラムリストを構築 -->
+        </div>
+      </section>
+
+      <!-- [E] ギルド画面（コミュニティ） -->
+      <section id="view-guild" class="p-4 space-y-4 hidden">
+        <!-- ギルド情報ヘッダー -->
+        <div class="bg-gradient-to-r from-emerald-500 to-teal-600 rounded-2xl p-4 text-white shadow-md">
+          <div class="flex justify-between items-start">
+            <div>
+              <span class="text-[10px] text-teal-100 bg-white/20 px-2 py-0.5 rounded-full font-bold">同盟ギルド</span>
+              <h1 class="text-lg font-bold mt-1">🐢 のんびり数学がんばり隊</h1>
+              <p class="text-[11px] text-teal-100 mt-1">「マイペースに、比べず生きる」をモットーにする高校1年生の同盟</p>
+            </div>
+            <span class="text-xs bg-white text-teal-700 px-2.5 py-1 rounded-full font-extrabold flex items-center gap-1">
+              <i data-lucide="users" class="w-3.5 h-3.5"></i> 5人
+            </span>
+          </div>
+          <!-- ギルドポリシー -->
+          <div class="mt-4 pt-3 border-t border-white/20 text-[10px] text-emerald-100 flex items-center gap-1">
+            <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
+            <span>このギルドでは具体的な「勉強時間（〇時間）」の表示を禁止しています。</span>
+          </div>
+        </div>
+
+        <!-- メンバーの今日の「がんばり状況」一覧（時間非表示・満足度とスタンプだけ共有） -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
+          <h2 class="text-xs font-bold text-slate-500 tracking-wider uppercase">メンバーの今日のがんばり</h2>
+          
+          <div class="space-y-3 divide-y divide-slate-50">
+            <!-- メンバー1: ユーザー自身 -->
+            <div class="flex justify-between items-center pt-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-xs">ハ</div>
+                <div>
+                  <span class="text-xs font-bold text-slate-800">ハル（あなた）</span>
+                  <p class="text-[10px] text-slate-400">青チャートⅠを進めた！</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded-full font-bold">満足度 85%</span>
+                <span class="text-xl">🙂</span>
+              </div>
+            </div>
+
+            <!-- メンバー2 -->
+            <div class="flex justify-between items-center pt-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xs">ア</div>
+                <div>
+                  <span class="text-xs font-bold text-slate-800">アオイ</span>
+                  <p class="text-[10px] text-slate-400">学校の宿題をなんとか提出！</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded-full font-bold">満足度 90%</span>
+                <span class="text-xl">🔥</span>
+              </div>
+            </div>
+
+            <!-- メンバー3 -->
+            <div class="flex justify-between items-center pt-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-xs">ユ</div>
+                <div>
+                  <span class="text-xs font-bold text-slate-800">ユウタ</span>
+                  <p class="text-[10px] text-slate-400">公式1個だけ覚えて満足</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded-full font-bold">満足度 60%</span>
+                <span class="text-xl">😐</span>
+              </div>
+            </div>
+
+            <!-- メンバー4 -->
+            <div class="flex justify-between items-center pt-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-xs">サ</div>
+                <div>
+                  <span class="text-xs font-bold text-slate-800">サクラ</span>
+                  <p class="text-[10px] text-slate-400">テストが返ってきて傷心気味..</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] bg-rose-50 text-rose-600 px-2 py-0.5 rounded-full font-bold">満足度 20%</span>
+                <span class="text-xl">😭</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ギルド専用チャットボード（応援スタンプを送り合う） -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
+          <div class="flex justify-between items-center">
+            <h2 class="text-xs font-bold text-slate-500 tracking-wider uppercase">みんなの応援チャット</h2>
+            <span class="text-[10px] text-indigo-600 font-semibold animate-pulse">● オンライン 3人</span>
+          </div>
+
+          <!-- チャット履歴 -->
+          <div id="guild-chat-messages" class="h-44 overflow-y-auto space-y-2.5 text-xs pr-1">
+            <div class="bg-slate-50 p-2.5 rounded-xl rounded-tl-none max-w-[85%]">
+              <span class="font-bold text-slate-700 text-[10px]">アオイ</span>
+              <p class="text-slate-600 mt-0.5">サクラちゃん、テストお疲れ様！がんばって受けただけでハナマルだよ🌸</p>
+            </div>
+            <div class="bg-slate-50 p-2.5 rounded-xl rounded-tl-none max-w-[85%]">
+              <span class="font-bold text-slate-700 text-[10px]">サクラ</span>
+              <p class="text-slate-600 mt-0.5">ありがとう🥺みんなに言われたらちょっと元気でた！また明日からちびちびやる！</p>
+            </div>
+          </div>
+
+          <!-- スタンプ付きメッセージ送信 -->
+          <div class="flex gap-1.5 pt-1">
+            <input id="chat-input" type="text" placeholder="メッセージを入力..." class="flex-1 px-3 py-2 bg-slate-100 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500">
+            <button onclick="sendChatMessage()" class="p-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition">
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div class="flex gap-1 text-xs overflow-x-auto no-scrollbar pt-1">
+            <button onclick="quickStamp('お疲れ様！🎉')" class="px-2.5 py-1 bg-slate-100 rounded-full text-[11px] whitespace-nowrap active:bg-slate-200">お疲れ様！🎉</button>
+            <button onclick="quickStamp('えらすぎる！👏')" class="px-2.5 py-1 bg-slate-100 rounded-full text-[11px] whitespace-nowrap active:bg-slate-200">えらすぎる！👏</button>
+            <button onclick="quickStamp('無理せずいこう〜🍵')" class="px-2.5 py-1 bg-slate-100 rounded-full text-[11px] whitespace-nowrap active:bg-slate-200">無理せずいこう〜🍵</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- [F] フッターナビゲーション -->
+    <nav class="absolute bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-100 px-3 py-2 flex justify-around items-center z-40 select-none">
+      <button id="nav-home" onclick="switchTab('home')" class="flex flex-col items-center justify-center p-1.5 text-indigo-600">
+        <i data-lucide="home" class="w-5 h-5"></i>
+        <span class="text-[9px] mt-1 font-bold">ホーム</span>
+      </button>
+      <button id="nav-schedule" onclick="switchTab('schedule')" class="flex flex-col items-center justify-center p-1.5 text-slate-400">
+        <i data-lucide="calendar" class="w-5 h-5"></i>
+        <span class="text-[9px] mt-1 font-bold">計画</span>
+      </button>
+      <button id="nav-records" onclick="switchTab('records')" class="flex flex-col items-center justify-center p-1.5 text-slate-400">
+        <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+        <span class="text-[9px] mt-1 font-bold">振り返り</span>
+      </button>
+      <button id="nav-columns" onclick="switchTab('columns')" class="flex flex-col items-center justify-center p-1.5 text-slate-400">
+        <i data-lucide="book-open" class="w-5 h-5"></i>
+        <span class="text-[9px] mt-1 font-bold">コラム</span>
+      </button>
+      <button id="nav-guild" onclick="switchTab('guild')" class="flex flex-col items-center justify-center p-1.5 text-slate-400 relative">
+        <i data-lucide="users" class="w-5 h-5"></i>
+        <span class="text-[9px] mt-1 font-bold">ギルド</span>
+        <span class="absolute top-1 right-2 w-1.5 h-1.5 bg-rose-500 rounded-full"></span>
+      </button>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- 各種ポップアップ・モーダル（隠しエリア） -->
+    <!-- ========================================== -->
+
+    <!-- モーダル1：参考書バーコード読み取り体験 -->
+    <div id="modal-add-book" class="absolute inset-0 bg-black/60 z-50 flex items-end justify-center hidden transition-opacity">
+      <div class="bg-white w-full rounded-t-3xl p-5 space-y-4 max-h-[85%] overflow-y-auto">
+        <div class="flex justify-between items-center">
+          <h3 class="font-bold text-base text-slate-900 flex items-center gap-1.5">
+            <i data-lucide="scan-line" class="w-5 h-5 text-indigo-600"></i>
+            参考書をスキャンする
+          </h3>
+          <button onclick="closeModal('modal-add-book')" class="p-1 hover:bg-slate-100 rounded-full text-slate-400">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- バーコードスキャン偽装カメラ表示 -->
+        <div class="h-44 bg-slate-950 rounded-2xl relative flex flex-col items-center justify-center text-white overflow-hidden border border-slate-800">
+          <div class="absolute inset-x-8 h-0.5 bg-red-500 animate-bounce top-1/2"></div>
+          <p class="text-[10px] text-slate-400 z-10 font-mono">=== CAMERA VIEWER ===</p>
+          <p class="text-xs text-white/80 z-10 mt-2 font-semibold">枠の中にバーコードを収めてください</p>
+          <div class="absolute border-2 border-white/50 w-36 h-20 rounded-md"></div>
+        </div>
+
+        <div class="text-center text-xs text-slate-500">
+          または、以下の有名書籍をシミュレート
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="scanBookSimulated('青チャート 数学Ⅰ+A', '数研出版')" class="p-2.5 border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50 text-left rounded-xl transition">
+            <span class="text-xs font-bold block text-slate-800">青チャートⅠ+A</span>
+            <span class="text-[10px] text-slate-400">数研出版</span>
+          </button>
+          <button onclick="scanBookSimulated('サクシード 数学Ⅰ+A', '数研出版')" class="p-2.5 border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50 text-left rounded-xl transition">
+            <span class="text-xs font-bold block text-slate-800">サクシードⅠ+A</span>
+            <span class="text-[10px] text-slate-400">数研出版</span>
+          </button>
+        </div>
+
+        <div class="space-y-2.5 pt-2 border-t border-slate-100">
+          <label class="block text-xs font-bold text-slate-700">【手動調整】登録されたら何に取り組みますか？</label>
+          <input id="input-book-detail" type="text" placeholder="例：p.10 - p.15 2次関数" class="w-full px-3 py-2 bg-slate-100 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500">
+        </div>
+
+        <button onclick="saveScannedBook()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs transition shadow-md">
+          この教材をマイスケジュールに追加する
+        </button>
+      </div>
+    </div>
+
+    <!-- モーダル2：タスク手動追加 -->
+    <div id="modal-add-task" class="absolute inset-0 bg-black/60 z-50 flex items-end justify-center hidden">
+      <div class="bg-white w-full rounded-t-3xl p-5 space-y-4 max-h-[85%] overflow-y-auto">
+        <div class="flex justify-between items-center">
+          <h3 class="font-bold text-base text-slate-900">新しいタスクを追加</h3>
+          <button onclick="closeModal('modal-add-task')" class="p-1 hover:bg-slate-100 rounded-full text-slate-400">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">やること（単元・ページなど）</label>
+            <input id="task-title-input" type="text" placeholder="例：教科書 p.24 三角比の基本" class="w-full px-3 py-2 bg-slate-100 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500">
+          </div>
+          
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">教材カテゴリー</label>
+            <select id="task-category-input" class="w-full px-3 py-2 bg-slate-100 rounded-xl text-xs focus:outline-none">
+              <option value="教科書">教科書</option>
+              <option value="青チャート">青チャート</option>
+              <option value="学校のプリント">学校のプリント</option>
+              <option value="宿題">宿題</option>
+              <option value="その他">その他</option>
+            </select>
+          </div>
+        </div>
+
+        <button onclick="saveManualTask()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs transition shadow-md">
+          カレンダーに追加する
+        </button>
+      </div>
+    </div>
+
+    <!-- モーダル3：コラム詳細 -->
+    <div id="modal-column-detail" class="absolute inset-0 bg-white z-50 overflow-y-auto no-scrollbar flex flex-col hidden">
+      <!-- コラム詳細ヘッダー -->
+      <div class="p-4 flex items-center justify-between border-b border-slate-100 sticky top-0 bg-white/95 backdrop-blur z-10">
+        <button onclick="closeModal('modal-column-detail')" class="flex items-center gap-1 text-slate-600 text-xs font-bold">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          戻る
+        </button>
+        <span class="text-xs text-slate-400 font-bold">コラム詳細</span>
+        <button onclick="likeColumn()" class="p-2 hover:bg-rose-50 rounded-full text-slate-400 hover:text-rose-500 transition">
+          <i id="like-icon" data-lucide="heart" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- コラム記事内容 -->
+      <div id="column-content-detail" class="p-5 space-y-4">
+        <!-- JSで選ばれたコラムに合わせて流し込む -->
+      </div>
+    </div>
+
+    <!-- モーダル4：簡易ふりかえり入力 -->
+    <div id="modal-feedback-task" class="absolute inset-0 bg-black/60 z-50 flex items-end justify-center hidden">
+      <div class="bg-white w-full rounded-t-3xl p-5 space-y-4 max-h-[85%] overflow-y-auto">
+        <div class="flex justify-between items-center">
+          <h3 class="font-bold text-base text-slate-900 flex items-center gap-1.5">
+            <i data-lucide="check-circle2" class="w-5 h-5 text-emerald-500"></i>
+            できた！お疲れ様！
+          </h3>
+          <button onclick="closeModal('modal-feedback-task')" class="p-1 hover:bg-slate-100 rounded-full text-slate-400">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-500">いまの素直な感覚を記録しましょう。点数ではなく、あなたの納得度が何より大切です。</p>
+
+        <div class="space-y-4">
+          <!-- 納得度/満足度の登録 -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">今日の「自分の納得度」は何%？</label>
+            <div class="flex items-center gap-3">
+              <input id="feedback-range" type="range" min="10" max="100" value="80" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600" oninput="updateRangeText(this.value)">
+              <span id="feedback-range-val" class="text-sm font-bold text-indigo-600 min-w-[36px]">80%</span>
+            </div>
+          </div>
+
+          <!-- 理解度ステータス -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">ぶっちゃけ、理解できた？</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="selectUnderstand('😭', '苦戦中')" class="understand-btn p-2.5 border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50 rounded-xl text-center transition">
+                <span class="text-lg block">😭</span>
+                <span class="text-[10px] text-slate-500 mt-1 block">まだ怪しい</span>
+              </button>
+              <button onclick="selectUnderstand('😐', '半分わかる')" class="understand-btn p-2.5 border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50 rounded-xl text-center transition">
+                <span class="text-lg block">😐</span>
+                <span class="text-[10px] text-slate-500 mt-1 block">半分OK</span>
+              </button>
+              <button onclick="selectUnderstand('🙂', '納得できた')" class="understand-btn p-2.5 border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50 rounded-xl text-center transition">
+                <span class="text-lg block">🙂</span>
+                <span class="text-[10px] text-slate-500 mt-1 block">納得できた</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- スタンプで一言メモ（オプション） -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">振り返り一言メモ</label>
+            <input id="feedback-comment" type="text" placeholder="例：公式の意味が分かってスッキリした！" class="w-full px-3 py-2 bg-slate-100 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500">
+          </div>
+        </div>
+
+        <button onclick="saveFeedbackAndMarkComplete()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs transition shadow-md">
+          納得度の記録を確定する
+        </button>
+      </div>
+    </div>
+
+    <!-- お祝いクラッカー風トースト -->
+    <div id="toast-success" class="absolute top-16 inset-x-4 bg-emerald-950 text-emerald-100 px-4 py-3 rounded-xl border border-emerald-800 shadow-lg text-xs font-semibold z-50 flex items-center justify-between hidden">
+      <span id="toast-text">🎉 予定を明日へスライドしました！無理せずいこう！</span>
+      <button onclick="document.getElementById('toast-success').classList.add('hidden')"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+
+  </div>
+
+  <script>
+    // ==========================================
+    // データ初期化 & アプリケーションステート
+    // ==========================================
+
+    // 初期のダミータスクデータ
+    let tasks = [
+      { id: 1, title: '青チャート p.45 2次方程式の基礎', category: '青チャート', date: '2026-06-09', completed: false, satisfaction: null, understand: null, comment: '' },
+      { id: 2, title: '教科書 p.12 因数分解の問題3問', category: '教科書', date: '2026-06-09', completed: false, satisfaction: null, understand: null, comment: '' },
+      { id: 3, title: '学校プリント 三角比の復習', category: '学校のプリント', date: '2026-06-09', completed: true, satisfaction: 90, understand: '納得できた', comment: '図を描いたらイメージが沸いた！' }
+    ];
+
+    // 初期のダミー参考書
+    let books = [
+      { id: 1, title: '青チャート数学Ⅰ+A', publisher: '数研出版', detail: 'p.40 - p.100 (テスト範囲)' },
+      { id: 2, title: '高校1年教科書 数学Ⅰ', publisher: '啓林館', detail: '第2章 2次関数全体' }
+    ];
+
+    // コラムデータベース
+    const columns = [
+      {
+        id: 0,
+        title: "「バズ」の広がりは、なぜ2次関数みたいに跳ね上がる？",
+        subtitle: "SNSの拡散と「急激な変化」の裏にある2次関数の魔法",
+        tag: "高校1年：2次関数と実生活",
+        author: "マス先輩",
+        readTime: "3分",
+        coverGrad: "from-indigo-100 to-violet-200",
+        intro: "「最初はじわじわ、ある瞬間から一気にフォロワーが増える！」この現象、実は高校数学で習う「2次関数の放物線」そのものの動きなんです。日常の“バズ”を数式で見てみよう。",
+        content: `
+          <p class="text-sm text-slate-600 leading-relaxed">
+            SNSをやっていると、たまに信じられないスピードでリツイートやいいねが急上昇して「バズる」瞬間を見かけませんか？
+          </p>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            実はあのバズり方のカーブは、高校1年生で勉強する<strong>「2次関数」のグラフ（放物線）</strong>の右半分の動きにめちゃくちゃ似ているんです。
+          </p>
+          <div class="bg-indigo-50 p-4 rounded-2xl border border-indigo-100 my-4">
+            <h4 class="font-bold text-xs text-indigo-800 uppercase tracking-wider">💡 日常のバズの計算式モデル</h4>
+            <p class="text-sm text-indigo-900 mt-1 font-semibold">バズパワー $y$ = $a x^2$ </p>
+            <p class="text-[11px] text-slate-500 mt-1">x（時間・インフルエンサーのRT数）が増えると、y（閲覧数）は2乗のペースで爆発的に増え続けます。</p>
+          </div>
+          <h3 class="font-bold text-base text-slate-900 pt-2">なぜ2次関数のように「急激」なのか？</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            1次関数（$y = ax$）は、歩くスピードのように「一定のペース」で増えます。しかし、バズの広がりは「見た人が、さらに周りの人に伝える」ため、関係する要素が掛け算（2乗）されていきます。
+          </p>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            「x = 1の時は1しか増えないのに、x = 10になると100も増える。」<br>
+            この「一気に立ち上がる驚き」こそ、君が数学の教科書で目にする放物線のカーブそのものなのです。
+          </p>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 text-xs text-slate-500 mt-4">
+            <strong>💡 将来どう役に立つの？：</strong><br>
+            「このキャンペーンは今じわじわ期なのか、それとも一気に伸びるバズの直前なのか？」を推測して動くマーケターや起業家は、みんな頭の中でこの「2次関数の立ち上がりカーブ」をイメージして戦略を練っています。
+          </div>
+        `
+      },
+      {
+        id: 1,
+        title: "スマホガチャの『確率10%』は10回引けば100%当たる？",
+        subtitle: "誰もが一度は騙される『確率』の落とし穴",
+        tag: "高校1年：確率と日常生活",
+        author: "マス先輩",
+        readTime: "4分",
+        coverGrad: "from-amber-100 to-amber-200",
+        intro: "「出現率10%のキャラ。10回引いたのに当たらない！詐欺だ！」って思ったこと、ありませんか？そこには数学が教えてくれる冷徹だけど面白いからくりがありました。",
+        content: `
+          <p class="text-sm text-slate-600 leading-relaxed">
+            ゲームの限定ガチャで「当選確率10%」と書かれていたら、10回引けば絶対に1回は当たるような気がしてしまいますよね。
+          </p>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            でも、実際に10回引いても出ないことはザラにあります。これ、実は数学の確率計算（余事象の考え方）をすると、驚きの結果が見えてくるんです。
+          </p>
+          <div class="bg-amber-50 p-4 rounded-2xl border border-amber-100 my-4">
+            <h4 class="font-bold text-xs text-amber-800 uppercase tracking-wider">📊 10回引いて1回以上当たる本当の確率</h4>
+            <p class="text-sm text-amber-900 mt-1 font-semibold">100% − (一度も当たらない確率 90% の 10乗) ≒ <strong>約65%</strong></p>
+            <p class="text-[11px] text-slate-500 mt-1">なんと、10回引いても約35%（3人に1人）は爆死してしまうのが数学的な現実なのです！</p>
+          </div>
+          <h3 class="font-bold text-base text-slate-900 pt-2">「出ない確率」から逆算する数学のすごさ</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            高校数学の『場合の数と確率』で習う「余事象（全体から引く）」を使えば、こんな複雑なゲームのからくりも一瞬で計算できます。
+          </p>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            もし「10回引けば当たるっしょ！」という直感だけで生きていると、お小遣いがいくらあっても足りません。「あ、数学的には3回に1回はスカるな」という冷静な頭を持つだけで、ゲームとも賢く付き合えるようになりますよ。
+          </p>
+        `
+      },
+      {
+        id: 2,
+        title: "富士山の頂上から、どこまで遠くの街が見える？",
+        subtitle: "三角比（サイン・コサイン）が距離を測る物差しになる",
+        tag: "高校1年：図形と計量（三角比）",
+        author: "マス先輩",
+        readTime: "3分",
+        coverGrad: "from-emerald-100 to-teal-200",
+        intro: "富士山の頂上に立って、地平線の先を眺める。私たちは一体どれくらい遠くの景色を見ているのでしょうか？三角比を使えば、現地に行かずとも計算できます。",
+        content: `
+          <p class="text-sm text-slate-600 leading-relaxed">
+            山の上や、海の上の高い展望台に登ったとき、「ここからあの島までどれくらいあるんだろう？」と疑問に思ったことはありませんか？
+          </p>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            地球は丸いので、ある程度の距離を超えると、景色は地球のカーブの裏側に隠れて見えなくなってしまいます。
+          </p>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            この「見える限界の距離」を、高校1年の大ボスである<strong>「三角比（Sine/Cosine/Tangent）」</strong>と、おなじみの「三平方の定理」を使って割り出すことができます。
+          </p>
+          <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-100 my-4">
+            <h4 class="font-bold text-xs text-emerald-800 uppercase tracking-wider">⛰️ 富士山頂（3776m）から見える限界距離</h4>
+            <p class="text-sm text-emerald-900 mt-1 font-semibold">直角三角形を作って地球の半径と組み合わせると.. <strong>約220km！</strong></p>
+            <p class="text-[11px] text-slate-500 mt-1">なんと理論上は、東京を軽々超えて、新潟や愛知のあたりの一部まで見えている計算になります！</p>
+          </div>
+          <h3 class="font-bold text-base text-slate-900 pt-2">「目に見えないもの」を測る道具</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            測量士や、Googleマップの地図システム、宇宙ロケットの軌道計算など、実世界のありとあらゆる「距離を測る」場面で、三角比は欠かせないツールとして使われています。
+          </p>
+        `
+      }
+    ];
+
+    let selectedTaskForFeedback = null;
+    let selectedUnderstandEmoji = '😐';
+    let selectedUnderstandText = '半分わかる';
+
+    // ==========================================
+    // タブ（画面切り替え）システム
+    // ==========================================
+    function switchTab(tabName) {
+      // 全画面を非表示に
+      const views = ['home', 'schedule', 'records', 'columns', 'guild'];
+      views.forEach(view => {
+        document.getElementById(`view-${view}`).classList.add('hidden');
+        document.getElementById(`nav-${view}`).classList.remove('text-indigo-600');
+        document.getElementById(`nav-${view}`).classList.add('text-slate-400');
+      });
+
+      // 対象画面を表示
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+      document.getElementById(`nav-${tabName}`).classList.add('text-indigo-600');
+      document.getElementById(`nav-${tabName}`).classList.remove('text-slate-400');
+
+      // データレンダリング
+      if (tabName === 'home') renderHomeTasks();
+      if (tabName === 'schedule') renderScheduleView();
+      if (tabName === 'columns') renderColumnsView();
+
+      // スクロールをトップに戻す
+      document.getElementById('app-content').scrollTop = 0;
+    }
+
+    // ==========================================
+    // カレンダー & 計画画面のロジック
+    // ==========================================
+
+    // 参考書スキャン・登録体験
+    function openAddBookModal() {
+      document.getElementById('modal-add-book').classList.remove('hidden');
+    }
+
+    let scannedBookTemp = null;
+    function scanBookSimulated(title, publisher) {
+      scannedBookTemp = { title, publisher };
+      document.getElementById('input-book-detail').value = "p.10 - p.18 2次関数";
+      showToast(`📖 「${title}」のバーコードを読み取りました！`);
+    }
+
+    function saveScannedBook() {
+      const detail = document.getElementById('input-book-detail').value || "全体の復習";
+      if (!scannedBookTemp) {
+        // デフォルト
+        scannedBookTemp = { title: "青チャート 数学Ⅰ+A", publisher: "数研出版" };
+      }
+
+      // 1. 本を登録
+      const newBook = {
+        id: books.length + 1,
+        title: scannedBookTemp.title,
+        publisher: scannedBookTemp.publisher,
+        detail: detail
+      };
+      books.push(newBook);
+
+      // 2. その本に基づいたタスクも自動で今日の日付に生成
+      const newTask = {
+        id: tasks.length + 1,
+        title: `${scannedBookTemp.title} ${detail}`,
+        category: scannedBookTemp.title.includes('青チャート') ? '青チャート' : '教科書',
+        date: '2026-06-09',
+        completed: false,
+        satisfaction: null,
+        understand: null,
+        comment: ''
+      };
+      tasks.push(newTask);
+
+      closeModal('modal-add-book');
+      renderScheduleView();
+      showToast(`🎉 「${newBook.title}」を登録し、今日の予定に追加しました！`);
+      scannedBookTemp = null;
+    }
+
+    // 手動タスク追加
+    function openAddTaskModal() {
+      document.getElementById('modal-add-task').classList.remove('hidden');
+    }
+
+    function saveManualTask() {
+      const title = document.getElementById('task-title-input').value;
+      const category = document.getElementById('task-category-input').value;
+
+      if (!title.trim()) {
+        showToast("⚠️ タスク名を入力してください");
+        return;
+      }
+
+      const newTask = {
+        id: tasks.length + 1,
+        title: title,
+        category: category,
+        date: '2026-06-09',
+        completed: false,
+        satisfaction: null,
+        understand: null,
+        comment: ''
+      };
+
+      tasks.push(newTask);
+      closeModal('modal-add-task');
+      renderScheduleView();
+      showToast("➕ 新しい学習タスクを追加しました！");
+      document.getElementById('task-title-input').value = "";
+    }
+
+    // 超重要：未達成タスクを一発で明日以降にリスケジュール（スライド）する機能
+    function rescheduleUnfinishedTasks() {
+      const today = '2026-06-09';
+      let count = 0;
+      
+      tasks = tasks.map(t => {
+        if (t.date === today && !t.completed) {
+          t.date = '2026-06-10'; // 明日にスライド
+          count++;
+        }
+        return t;
+      });
+
+      renderScheduleView();
+      if (count > 0) {
+        showToast(`🚚 未達成の ${count} 件を明日にスライドしました！無理せずまた明日やろう！`);
+      } else {
+        showToast(`✨ 今日のタスクはすべて完了しています！えらすぎる！`);
+      }
+    }
+
+    // 外部カレンダー連携トグル（ダミー）
+    function toggleCalendarSync() {
+      showToast("🔄 Googleカレンダー、Appleカレンダーとの同期設定を読み込み中...");
+    }
+
+    // ==========================================
+    // タスク完了・感情振り返り処理
+    // ==========================================
+    function openFeedbackModal(taskId) {
+      selectedTaskForFeedback = tasks.find(t => t.id === taskId);
+      document.getElementById('feedback-comment').value = "";
+      document.getElementById('feedback-range').value = 80;
+      document.getElementById('feedback-range-val').innerText = "80%";
+      selectUnderstand('😐', '半分わかる');
+      
+      document.getElementById('modal-feedback-task').classList.remove('hidden');
+    }
+
+    function updateRangeText(val) {
+      document.getElementById('feedback-range-val').innerText = `${val}%`;
+    }
+
+    function selectUnderstand(emoji, text) {
+      selectedUnderstandEmoji = emoji;
+      selectedUnderstandText = text;
+
+      // ボタンのアクティブ状態のスタイリング
+      const btns = document.querySelectorAll('.understand-btn');
+      btns.forEach(b => {
+        b.classList.remove('border-indigo-600', 'bg-indigo-50/50');
+      });
+
+      // クリックされたボタンのスタイル調整
+      event.currentTarget.classList.add('border-indigo-600', 'bg-indigo-50/50');
+    }
+
+    function saveFeedbackAndMarkComplete() {
+      if (!selectedTaskForFeedback) return;
+
+      const satisfaction = parseInt(document.getElementById('feedback-range').value);
+      const comment = document.getElementById('feedback-comment').value;
+
+      tasks = tasks.map(t => {
+        if (t.id === selectedTaskForFeedback.id) {
+          t.completed = true;
+          t.satisfaction = satisfaction;
+          t.understand = selectedUnderstandText;
+          t.comment = comment;
+        }
+        return t;
+      });
+
+      closeModal('modal-feedback-task');
+      renderScheduleView();
+      showToast(`📝 納得度 ${satisfaction}% で記録しました！振り返り、えらい！`);
+      selectedTaskForFeedback = null;
+    }
+
+    // ==========================================
+    // コラム機能
+    // ==========================================
+    function renderColumnsView() {
+      const container = document.getElementById('columns-container');
+      container.innerHTML = "";
+
+      columns.forEach(col => {
+        const div = document.createElement('div');
+        div.className = "bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden transition-all active:scale-[0.99] cursor-pointer";
+        div.onclick = () => showColumnDetail(col.id);
+        div.innerHTML = `
+          <div class="h-28 bg-gradient-to-br ${col.coverGrad} p-4 relative flex flex-col justify-between">
+            <span class="text-[10px] bg-white/80 backdrop-blur text-slate-800 px-2 py-0.5 rounded-full font-bold self-start">${col.tag}</span>
+            <h3 class="text-sm font-black text-slate-800 leading-snug">${col.title}</h3>
+          </div>
+          <div class="p-3 flex justify-between items-center text-xs">
+            <span class="text-slate-500">案内人: ${col.author}</span>
+            <span class="text-indigo-600 font-bold flex items-center gap-0.5">
+              読む (${col.readTime}) <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+            </span>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+      lucide.createIcons();
+    }
+
+    function showColumnDetail(id) {
+      const col = columns.find(c => c.id === id);
+      if (!col) return;
+
+      const detailArea = document.getElementById('column-content-detail');
+      detailArea.innerHTML = `
+        <span class="text-xs text-indigo-600 font-bold bg-indigo-50 px-2.5 py-1 rounded-full inline-block">${col.tag}</span>
+        <h1 class="text-xl font-bold text-slate-900 pt-1 leading-snug">${col.title}</h1>
+        <p class="text-xs text-slate-500">著者: ${col.author} | 読了目安: ${col.readTime}</p>
+        
+        <div class="h-40 bg-gradient-to-br ${col.coverGrad} rounded-2xl p-4 flex items-center justify-center text-center">
+          <p class="text-sm font-semibold text-slate-800 leading-relaxed">${col.subtitle}</p>
+        </div>
+
+        <div class="space-y-4 text-slate-700 leading-relaxed pt-2">
+          ${col.content}
+        </div>
+
+        <div class="pt-6 border-t border-slate-100 flex flex-col items-center gap-2">
+          <p class="text-xs text-slate-400">数学へのモヤモヤは少し軽くなりましたか？</p>
+          <div class="flex gap-2 w-full">
+            <button onclick="closeModal('modal-column-detail'); showToast('❤️ お気に入りに登録しました')" class="flex-1 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold rounded-xl text-xs flex items-center justify-center gap-1">
+              <i data-lucide="heart" class="w-4 h-4"></i> 面白かった！
+            </button>
+            <button onclick="closeModal('modal-column-detail'); showToast('📢 ギルドにコラムをシェアしました')" class="flex-1 py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 font-bold rounded-xl text-xs flex items-center justify-center gap-1">
+              <i data-lucide="share" class="w-4 h-4"></i> ギルドに共有
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('modal-column-detail').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function likeColumn() {
+      const icon = document.getElementById('like-icon');
+      icon.classList.toggle('text-rose-500');
+      icon.classList.toggle('fill-rose-500');
+      showToast("お気に入りコラムに登録しました！");
+    }
+
+    // ==========================================
+    // ギルド（コミュニティ）のロジック
+    // ==========================================
+    function sendChatMessage() {
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      appendChatMessage("ハル（あなた）", text, true);
+      input.value = "";
+
+      // 1.5秒後、他メンバーから温かい返答が来るシミュレーション
+      setTimeout(() => {
+        const responses = [
+          "ハルちゃんナイスファイト！🍵",
+          "お疲れ様！今日も自分の一歩を大切にしててえらい！",
+          "青チャートがんばってて尊敬する〜！お茶のもう！"
+        ];
+        const randomRes = responses[Math.floor(Math.random() * responses.length)];
+        const names = ["アオイ", "ユウタ", "サクラ"];
+        const randomName = names[Math.floor(Math.random() * names.length)];
+        appendChatMessage(randomName, randomRes, false);
+      }, 1500);
+    }
+
+    function quickStamp(text) {
+      appendChatMessage("ハル（あなた）", text, true);
+    }
+
+    function appendChatMessage(sender, text, isMe) {
+      const chatContainer = document.getElementById('guild-chat-messages');
+      const msgDiv = document.createElement('div');
+      
+      if (isMe) {
+        msgDiv.className = "bg-indigo-600 text-white p-2.5 rounded-xl rounded-tr-none max-w-[85%] ml-auto text-right text-xs";
+        msgDiv.innerHTML = `
+          <span class="font-bold text-[9px] text-indigo-200 block">あなた</span>
+          <p class="mt-0.5 text-left">${text}</p>
+        `;
+      } else {
+        msgDiv.className = "bg-slate-50 p-2.5 rounded-xl rounded-tl-none max-w-[85%] text-xs animate-fade-in";
+        msgDiv.innerHTML = `
+          <span class="font-bold text-slate-700 text-[10px] block">${sender}</span>
+          <p class="text-slate-600 mt-0.5">${text}</p>
+        `;
+      }
+
+      chatContainer.appendChild(msgDiv);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    // ==========================================
+    // UIユーティリティ・ごきげんメーター
+    // ==========================================
+    function selectMood(emoji, message) {
+      const feedback = document.getElementById('mood-feedback');
+      feedback.innerHTML = `「${emoji} ${message}」だね。大丈夫、その気持ちに寄り添って、今日は3分だけでも机に向かえたら100点だよ。`;
+      feedback.classList.remove('hidden');
+
+      // アクティブ表示
+      const btns = document.querySelectorAll('.mood-btn');
+      btns.forEach(b => b.classList.remove('border-indigo-500', 'bg-slate-800'));
+      event.currentTarget.classList.add('border-indigo-500', 'bg-indigo-950');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast-success');
+      document.getElementById('toast-text').innerText = message;
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3500);
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.add('hidden');
+    }
+
+    function openNotification() {
+      showToast("🔔 ギルド「のんびり数学がんばり隊」の仲間が3人勉強を開始しました！");
+    }
+
+    // ==========================================
+    // 動的データ描画処理
+    // ==========================================
+
+    // ホーム画面のタスクリスト（本日の残りタスクをスッキリ表示）
+    function renderHomeTasks() {
+      const container = document.getElementById('home-tasks-container');
+      const today = '2026-06-09';
+      const todaysTasks = tasks.filter(t => t.date === today);
+      const unfinished = todaysTasks.filter(t => !t.completed);
+
+      document.getElementById('home-task-count').innerText = `残り ${unfinished.length} つ`;
+
+      container.innerHTML = "";
+
+      if (todaysTasks.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-6 bg-white rounded-2xl border border-slate-100 text-xs text-slate-400">
+            今日の予定はすべて完了、または設定されていません 🕊️
+          </div>
+        `;
+        return;
+      }
+
+      todaysTasks.forEach(task => {
+        const div = document.createElement('div');
+        div.className = `flex items-center justify-between p-3.5 bg-white rounded-xl border border-slate-100 shadow-sm transition-all ${task.completed ? 'opacity-60' : ''}`;
+        div.innerHTML = `
+          <div class="flex items-center gap-3">
+            <button onclick="toggleTaskState(${task.id})" class="w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${task.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 hover:border-indigo-500' }">
+              ${task.completed ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+            </button>
+            <div>
+              <p class="text-xs font-bold text-slate-800 ${task.completed ? 'line-through' : ''}">${task.title}</p>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <span class="text-[9px] font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.25 rounded">${task.category}</span>
+                ${task.satisfaction ? `<span class="text-[9px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.25 rounded">自己納得: ${task.satisfaction}%</span>` : ''}
+              </div>
+            </div>
+          </div>
+          ${!task.completed ? `
+            <button onclick="openFeedbackModal(${task.id})" class="px-2.5 py-1.5 bg-slate-900 text-white font-bold rounded-lg text-[10px]">
+              できた！
+            </button>
+          ` : '<span class="text-lg">👏</span>'}
+        `;
+        container.appendChild(div);
+      });
+      lucide.createIcons();
+    }
+
+    // カレンダー計画画面のタスクリスト
+    function renderScheduleView() {
+      // 1. 本の登録一覧
+      const booksContainer = document.getElementById('books-list');
+      booksContainer.innerHTML = "";
+      books.forEach(book => {
+        const div = document.createElement('div');
+        div.className = "p-3 bg-white rounded-xl border border-slate-100 shadow-sm flex justify-between items-center";
+        div.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
+              <i data-lucide="book" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <span class="text-xs font-bold text-slate-800 block">${book.title}</span>
+              <span class="text-[10px] text-slate-400 font-medium">${book.publisher} | ${book.detail}</span>
+            </div>
+          </div>
+          <button onclick="removeBook(${book.id})" class="text-slate-300 hover:text-slate-500 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+        `;
+        booksContainer.appendChild(div);
+      });
+
+      // 2. 本日のタスク＆リスケリスト
+      const container = document.getElementById('schedule-tasks-container');
+      const today = '2026-06-09';
+      const todaysTasks = tasks.filter(t => t.date === today);
+
+      container.innerHTML = "";
+
+      if (todaysTasks.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-6 bg-slate-100/50 rounded-2xl border border-dashed border-slate-200 text-xs text-slate-400">
+            今日の予定はからっぽです。
+          </div>
+        `;
+        return;
+      }
+
+      todaysTasks.forEach(task => {
+        const div = document.createElement('div');
+        div.className = `flex items-center justify-between p-3.5 bg-white rounded-xl border border-slate-100 shadow-sm transition-all ${task.completed ? 'opacity-60 bg-slate-50/50' : ''}`;
+        div.innerHTML = `
+          <div class="flex items-center gap-3">
+            <button onclick="toggleTaskState(${task.id})" class="w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${task.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 hover:border-indigo-500' }">
+              ${task.completed ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+            </button>
+            <div>
+              <p class="text-xs font-bold text-slate-800 ${task.completed ? 'line-through' : ''}">${task.title}</p>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <span class="text-[9px] font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.25 rounded">${task.category}</span>
+                ${task.satisfaction ? `<span class="text-[9px] text-emerald-600 font-bold">満足度: ${task.satisfaction}%</span>` : ''}
+              </div>
+            </div>
+          </div>
+          
+          <div class="flex gap-1.5">
+            ${!task.completed ? `
+              <button onclick="openFeedbackModal(${task.id})" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-[10px]">
+                振り返り
+              </button>
+              <button onclick="slideTaskSingleToTomorrow(${task.id})" class="p-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-xs" title="明日へ移動">
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+              </button>
+            ` : '<span class="text-xs text-emerald-600 font-bold flex items-center gap-0.5">記録済</span>'}
+          </div>
+        `;
+        container.appendChild(div);
+      });
+      lucide.createIcons();
+    }
+
+    // タスク単体を明日に移動
+    function slideTaskSingleToTomorrow(id) {
+      tasks = tasks.map(t => {
+        if (t.id === id) {
+          t.date = '2026-06-10'; // 明日へ
+        }
+        return t;
+      });
+      renderScheduleView();
+      showToast("🚚 予定を明日にスライドしました。無理せずいこう！");
+    }
+
+    // クイック完了切替
+    function toggleTaskState(id) {
+      const task = tasks.find(t => t.id === id);
+      if (!task) return;
+
+      if (!task.completed) {
+        // 未完了から完了にするときは感情・納得度入力モーダルを優しく開く
+        openFeedbackModal(id);
+      } else {
+        // 完了状態から戻すとき
+        tasks = tasks.map(t => {
+          if (t.id === id) {
+            t.completed = false;
+            t.satisfaction = null;
+            t.understand = null;
+            t.comment = '';
+          }
+          return t;
+        });
+        renderScheduleView();
+        showToast("予定を未完了に戻しました");
+      }
+    }
+
+    // 教材の削除
+    function removeBook(id) {
+      books = books.filter(b => b.id !== id);
+      renderScheduleView();
+      showToast("教材登録を解除しました");
+    }
+
+    // 起動時の初期化
+    window.onload = function() {
+      renderHomeTasks();
+      lucide.createIcons();
+    };
+  </script>
+</body>
+</html>
